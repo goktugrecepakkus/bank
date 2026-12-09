@@ -22,11 +22,9 @@ The main application is in [modern-banking-system/](modern-banking-system/). It 
 
 See the [application README](modern-banking-system/README.md) for architecture and local setup instructions.
 
-## Demo
+## Running locally
 
-[Hosted frontend](https://bank-one-dusky.vercel.app)
-
-The hosted frontend may require a running backend. Deployment availability is not guaranteed.
+The former hosted demo is no longer maintained. The project is intended to run locally with Docker Compose and synthetic data; see the application README for setup. No hosted database is needed for the local configuration.
 
 ## Status
 
