@@ -7,8 +7,10 @@ import models
 from database import get_db
 from sqlalchemy.orm import Session
 
-# SECRET_KEY environment variable'dan alınmalı. Yoksa varsayılanı kullan
-SECRET_KEY = os.getenv("SECRET_KEY", "b3k5j6h8b2l1a0m9q8w7e6r5t4y3u2i1o0p")
+# Require an explicitly configured signing key.
+SECRET_KEY = os.getenv("SECRET_KEY", "")
+if len(SECRET_KEY) < 32:
+    raise RuntimeError("Set SECRET_KEY to a random value of at least 32 characters.")
 ALGORITHM = "HS256"
 ACCESS_TOKEN_EXPIRE_MINUTES = 30
 

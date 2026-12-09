@@ -7,12 +7,14 @@ services:
       dockerfile: Dockerfile
     container_name: banking_backend
     ports:
-      - "8000:8000"
+      - "127.0.0.1:8000:8000"
     volumes:
       - ../backend:/app
       - ../public:/public
     environment:
-      - DATABASE_URL=postgresql://bankadmin:securepassword@db:5432/banking_db
+      DATABASE_URL: postgresql://bankadmin:${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}@db:5432/banking_db
+      SECRET_KEY: ${SECRET_KEY:?Set SECRET_KEY}
+      CARD_ENCRYPTION_KEY: ${CARD_ENCRYPTION_KEY:?Set CARD_ENCRYPTION_KEY}
     depends_on:
       db:
         condition: service_healthy
@@ -22,10 +24,8 @@ services:
     container_name: banking_db
     environment:
       POSTGRES_USER: bankadmin
-      POSTGRES_PASSWORD: securepassword
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?Set POSTGRES_PASSWORD}
       POSTGRES_DB: banking_db
-    ports:
-      - "5432:5432"
     volumes:
       - postgres_data:/var/lib/postgresql/data
     healthcheck:
@@ -37,8 +37,6 @@ services:
   redis:
     image: redis:7-alpine
     container_name: banking_redis
-    ports:
-      - "6379:6379"
     healthcheck:
       test: ["CMD", "redis-cli", "ping"]
       interval: 5s

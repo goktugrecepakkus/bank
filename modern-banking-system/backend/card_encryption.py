@@ -1,18 +1,14 @@
 """
-PCI-DSS Card Data Encryption Module.
+Experimental card field encryption (not a PCI-DSS compliance claim).
 Fernet (AES-128-CBC + HMAC) ile kart numarası ve CVV şifreleme.
 """
 import os
 from cryptography.fernet import Fernet
 
-# CARD_ENCRYPTION_KEY env variable'dan alınır
-# Yoksa otomatik üretir ve uyarı verir (sadece development)
+# Use a persistent key supplied by the environment.
 _key = os.getenv("CARD_ENCRYPTION_KEY")
-
 if not _key:
-    _key = Fernet.generate_key().decode()
-    print(f"[SECURITY WARNING] No CARD_ENCRYPTION_KEY found! Auto-generated key: {_key}")
-    print("[SECURITY WARNING] Set CARD_ENCRYPTION_KEY in .env or Vercel Dashboard to persist encrypted data!")
+    raise RuntimeError("Set CARD_ENCRYPTION_KEY to a valid Fernet key.")
 
 fernet = Fernet(_key.encode() if isinstance(_key, str) else _key)
 
@@ -24,11 +20,7 @@ def encrypt_card_field(value: str) -> str:
 
 def decrypt_card_field(encrypted_value: str) -> str:
     """Şifreli kart alanını çöz"""
-    try:
-        return fernet.decrypt(encrypted_value.encode()).decode()
-    except Exception:
-        # Eski (şifrelenmemiş) veri varsa olduğu gibi döndür
-        return encrypted_value
+    return fernet.decrypt(encrypted_value.encode()).decode()
 
 
 def mask_card_number(card_number: str) -> str:

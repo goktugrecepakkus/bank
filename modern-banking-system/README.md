@@ -24,9 +24,12 @@ Docker and Docker Compose are required. From the repository root:
 
 ```bash
 cd modern-banking-system/infra
+# Copy .env.example to .env and set the three required values first.
 docker compose up -d --build
 docker compose exec backend python seed.py
 ```
+
+Use a random URL-safe PostgreSQL password, a random signing key of at least 32 characters, and a Fernet key. Generate keys locally, for example with `python -c "import secrets; print(secrets.token_urlsafe(48))"` and `python -c "from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())"`. Do not commit the generated values. Existing deployments need their own rotated credentials and encrypted-data migration.
 
 The seed script is intended for local development with synthetic data.
 
