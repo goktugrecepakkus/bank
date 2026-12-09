@@ -1,58 +1,33 @@
 # Rykard Banking System
 
-Bu proje, finansal teknolojiler (FinTech) prensiplerine uygun olarak geliştirilmiş tam donanımlı bir çekirdek bankacılık sistemidir. İçerisinde güvenli para transferleri, hesap yönetimi ve yönetici denetim logları (Audit) bulunur.
+Rykard is a core banking simulation built to explore how financial transactions, account balances and audit records can be managed in a database-backed application.
 
-## 🚀 Projede Neler Var?
+The project combines basic banking and accounting principles with a Python API and a web interface. It is a learning project, not a system intended to handle real funds.
 
-1. **Backend (Python / FastAPI):**
-   * Kullanıcı yetkilendirme (JWT, BCrypt) ve Rol tabanlı erişim (Admin / Customer).
-   * Çift kayıtlı muhasebe mantığına dayanan, değiştirilemez (Immutable) **Ledger (Defter)** yapısı. Para transferleri güvenli bir şekilde tek bir veritabanı "transaction" işlemi ile gerçekleştirilir.
-   * `/docs` adresinde otomatik oluşturulan OpenAPI (Swagger) dokümantasyonu.
+## Features
 
-2. **Veritabanı (PostgreSQL):**
-   * İlişkisel veritabanı bütünlüğü. Tüm veriler Docker volume içerisinde güvenle saklanır.
+- Customer registration, authentication and account management
+- Transfers based on double-entry accounting
+- Transaction rollback and balance calculation from ledger entries
+- Customer and administrator interfaces
+- Audit records and API documentation
 
-3. **Frontend (HTML / JS / TailwindCSS):**
-   * `index.html`: Kullanıcı giriş ekranı.
-   * `dashboard.html`: Kullanıcıların bakiyelerini gördüğü ve para transferi yapabildiği ekran.
-   * `admin.html`: Tüm sistemdeki finansal hareketlerin kronolojik olarak izlendiği Denetim (Audit) paneli.
+## Technology
 
-4. **DevOps / Altyapı:**
-   * Tüm sistemi veritabanıyla birlikte tek tuşla ayağa kaldıran `docker-compose.yml`.
-   * GitHub Actions için hazırlanmış CI (Continuous Integration) boru hattı yapılandırması (`.github/workflows`).
+Python, FastAPI, SQLAlchemy, PostgreSQL, HTML, JavaScript, Tailwind CSS and Docker.
 
-## 🛠️ Nasıl Çalıştırılır?
+## Repository layout
 
-Bu projeyi bilgisayarınızda çalıştırmak için yalnızca **Docker** (ve Docker Compose) yüklü olması yeterlidir.
+The main application is in [modern-banking-system/](modern-banking-system/). It contains the API, frontend, infrastructure, documentation and test scripts.
 
-1. Terminali veya Komut İstemcisi'ni açın ve proje klasörünün içindeki `infra` dizinine gidin:
-   ```bash
-   cd infra
-   ```
+See the [application README](modern-banking-system/README.md) for architecture and local setup instructions.
 
-2. Docker ile tüm sistemi inşa edip ayağa kaldırın:
-   ```bash
-   docker compose up -d --build
-   ```
-   *(İlk kurulumda Python kütüphaneleri ve Postgres imajı indirileceği için biraz sürebilir.)*
+## Demo
 
-3. Sistem hazır olduğunda test verilerini yüklemek için şu komutu çalıştırın:
-   ```bash
-   docker compose exec backend python seed.py
-   ```
+[Hosted frontend](https://bank-one-dusky.vercel.app)
 
-## 🌐 Sisteme Erişim
+The hosted frontend may require a running backend. Deployment availability is not guaranteed.
 
-Kurulum bittikten sonra tarayıcınızdan aşağıdaki linklere gidebilirsiniz:
+## Status
 
-*   **Frontend (Arayüz):** Arayüzü kullanmak için herhangi bir sunucuya gerek yoktur. Doğrudan bilgisayarınızdaki `frontend/index.html` dosyasına çift tıklayarak tarayıcıda açın.
-    *   *Test Müşterisi:* Kullanıcı adı: `johndoe` | Şifre: `pass1234`
-    *   *Sistem Yöneticisi (Admin):* Kullanıcı adı: `admin` | Şifre: `admin123`
-*   **API Dokümantasyonu (Backend):** `http://localhost:8000/docs`
-
-## 📁 Klasör Yapısı
-
-*   `/backend`: FastAPI kodları, veritabanı modelleri ve API rotaları.
-*   `/frontend`: Web arayüzü dosyaları.
-*   `/infra`: Docker Compose ve container ayarları.
-*   `/docs`: Mimari şemalar, güvenlik notları ve API dışa aktarımları.
+This is an experimental banking system. Its authentication, accounting logic and audit features have not been independently audited for production use. Use only synthetic data and local development credentials.
