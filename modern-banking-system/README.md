@@ -1,80 +1,56 @@
-# Rykard Banking System
+# Rykard Banking System — Application
+
+This directory contains the banking API, customer and administrator interfaces, infrastructure and supporting documentation.
+
+The central idea is to represent a transfer as two corresponding ledger entries rather than simply changing account balances. Both entries should be recorded within the same database transaction so that a failed operation can be rolled back.
+
+## Architecture
 
 ```mermaid
-graph TD
-    Client((Client/Browser)) -->|REST API over HTTP| FastAPI[FastAPI Backend - Moduler Monolith]
-    
-    subgraph FastAPI_Backend [Backend: Python/FastAPI]
-        AuthRouter[Auth Router: JWT]
-        CustomerRouter[Customer Router]
-        AccountRouter[Account Router]
-        LedgerRouter[Ledger Router]
-        
-        AuthRouter -.-> Security[Security / Passlib]
-        LedgerRouter -.-> CoreLogic[Double-entry Validation]
-        
-        Security -.-> SQLAlchemy[SQLAlchemy ORM]
-        CoreLogic -.-> SQLAlchemy
-        CustomerRouter -.-> SQLAlchemy
-        AccountRouter -.-> SQLAlchemy
-    end
-    
-    FastAPI -->|psycopg2 / pg8000| Postgres[(PostgreSQL DB)]
-    
-    subgraph Database [Postgres Database]
-        Customers[Customers Table]
-        Accounts[Accounts Table]
-        Ledger[Ledger Table - Append Only]
-        
-        Customers -.- Accounts
-        Accounts -.- Ledger
-    end
+flowchart TD
+    A[Customer / Admin web interface] --> B[FastAPI REST API]
+    B --> C[Authentication and account services]
+    B --> D[Transfer and ledger services]
+    C --> E[SQLAlchemy]
+    D --> E
+    E --> F[(PostgreSQL)]
 ```
 
-## 🚀 Proje Hakkında
-Rykard Banking System, modern finansal teknoloji (FinTech) standartlarına uygun olarak geliştirilmiş güvenilir bir çekirdek bankacılık simülasyonudur. Sistem üzerinden hesap yönetimi, güvenli fon transferleri (EFT/Havale) ve yönetimsel denetim loglama (Audit) işlemleri gerçekleştirilebilir.
+The backend uses JWT-based authentication, SQLAlchemy models and a relational database. The frontend is built with HTML, JavaScript and Tailwind CSS.
 
-### 🛠️ Kullanılan Teknolojiler
-* **Backend:** Python, FastAPI, SQLAlchemy
-* **Veritabanı:** PostgreSQL (Güvenli veri saklama, ilişkisel bütünlük)
-* **Frontend:** Vanilla JS, HTML, TailwindCSS
-* **Altyapı:** Docker & Docker Compose, GitHub Actions (CI & Test Automation), Vercel (CD/Deployment)
+## Local development
 
-### ⚖️ Double-Entry Ledger (Çift Kayıtlı Muhasebe) Mantığı
-Finansal işlemlerde hata veya bakiye tutarsızlığı olmaması için sistem **Double-Entry Ledger** sistemini kullanmaktadır.
-* Bir hesaptan para transferi (Debit) yapıldığında eş zamanlı ve zorunlu olarak alıcı hesaba giriş (Credit) yapılır.
-* Transferler tek bir veritabanı "transaction" döngüsü içerisinde bağlanır. En ufak bir hatada tüm işlem geri alınır (Rollback).
-* Bakiye bilgisi doğrudan güncellenmez; güncel bakiye, hesapların Defter (Ledger) tablosundaki borç/alacak geçmişinin toplamı (Aggregate) hesaplanarak bulunur. Bu sayede manipülasyon imkansız hale gelir (Tam Immutable Yapı).
+Docker and Docker Compose are required. From the repository root:
 
-## 🛠️ Nasıl Çalıştırılır?
+```bash
+cd modern-banking-system/infra
+docker compose up -d --build
+docker compose exec backend python seed.py
+```
 
-Projeyi bilgisayarınızda ayağa kaldırmak için **Docker** (ve Docker Compose) gereklidir.
+The seed script is intended for local development with synthetic data.
 
-1. Proje dizinindeki `infra` klasörüne gidin:
-   ```bash
-   cd infra
-   ```
+- API documentation: [http://localhost:8000/docs](http://localhost:8000/docs)
+- Web interface: `public/index.html` (check the frontend API configuration for your environment).
 
-2. Docker Compose ile tüm sistemi başlatın:
-   ```bash
-   docker compose up -d --build
-   ```
+Use development-only credentials and configure your own secrets before exposing the application to a network.
 
-3. Sistem hazır olduğunda test verilerini yüklemek için:
-   ```bash
-   docker compose exec backend python seed.py
-   ```
+## Directory structure
 
-## 🌐 Müşteri ve Sistem Erişimi
+| Path | Purpose |
+| --- | --- |
+| `backend/` | API, database models, authentication and business logic |
+| `public/` | Customer and administrator web pages |
+| `infra/` | Docker Compose and database configuration |
+| `docs/` | Architecture and security notes |
+| `.github/` | Workflow configuration within this application directory |
 
-Kurulum bittikten sonra:
-* **Müşteri Arayüzü:** `frontend/index.html` dosyasına çift tıklayarak tarayıcıda doğrudan çalıştırabilirsiniz.
-  * _Test Müşterisi:_ Kullanıcı adı: `johndoe` | Şifre: `pass1234`
-  * _Sistem Yöneticisi:_ Kullanıcı adı: `admin` | Şifre: `admin123`
-* **API Endpoints (FastAPI Docs):** [http://localhost:8000/docs](http://localhost:8000/docs) adresinden interaktif dökümantasyona (Swagger) ulaşabilirsiniz. 
+## Testing and documentation
 
-## 📁 Klasör Yapısı (Monorepo)
-* `/backend`: Çekirdek API mimarisi, veri modelleri, güvenlik ve JWT yetkilendirme modülleri.
-* `/frontend`: Son kullanıcı (Customer) ve Denetici (Admin) arayüzleri.
-* `/infra`: Docker, Supabase ve operasyonel altyapı ayarları.
-* `/docs`: Mimari yapıtaşları ve güvenlik stratejileri (Security Notes).
+The repository includes test scripts for API behavior, registration and zero-balance scenarios. Additional backend tests cover selected payment and messaging components.
+
+See [docs/](docs/) for supporting documentation. The tests and deployment should be verified in a clean environment before further development.
+
+## Limitations
+
+This is a banking simulation. Ledger consistency, authorization, concurrency handling and secret management require further review before the system could be considered suitable for real financial transactions.
